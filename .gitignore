@@ -1,0 +1,8 @@
+nimble.develop
+nimble.paths
+nimbledeps
+config.nims
+libtcc.a
+libtcc.so
+libtcc1.a
+vendor/

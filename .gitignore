@@ -6,3 +6,4 @@ libtcc.a
 libtcc.so
 libtcc1.a
 vendor/
+*.out

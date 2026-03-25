@@ -1,16 +1,16 @@
 # tests/t_jit.nim
-import unittest
+import std/unittest
 import ../src/nim_tcc
 
 suite "nim-tcc JIT functionality":
-  
+
   test "Compile and execute basic C":
     let ctx = newTccContext()
     ctx.compile("int add(int a, int b) { return a + b; }")
     ctx.relocate()
-    
+
     type AddFunc = proc(a, b: cint): cint {.cdecl.}
-    let add = ctx.getSymbol[AddFunc]("add")
+    let add = getSymbol[AddFunc](ctx, "add")
     check add(10, 5) == 15
 
   test "Shared memory object mapping":
@@ -28,8 +28,8 @@ suite "nim-tcc JIT functionality":
       void update() { sys_status.id = 101; sys_status.active = 1; }
     """)
     ctx.relocate()
-    
-    let update = ctx.getSymbol[proc() {.cdecl.}]("update")
+
+    let update = getSymbol[proc() {.cdecl.}](ctx, "update")
     update()
     
     check myStatus.id == 101

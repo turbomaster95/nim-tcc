@@ -1,5 +1,5 @@
 # Package
-version       = "0.1.0"
+version       = "0.2.0"
 author        = "Deva"
 description   = "A high-level, memory-safe Nim wrapper for the TinyCC (TCC) compiler engine."
 license       = "MIT"
@@ -23,31 +23,33 @@ task setup, "Download and compile TinyCC locally":
     exec "git clone --depth 1 https://repo.or.cz/tinycc.git " & tccDir
 
   withDir tccDir:
-    # --config-pie is great for Android/Termux compatibility
+    # --config-pie for Android/Termux, --enable-static for static libtcc.a
     echo "--- Configuring TinyCC ---"
-    exec "./configure --extra-cflags=-fPIC --config-pie"
+    exec "./configure --extra-cflags=-fPIC --config-pie --enable-static"
     echo "--- Building TinyCC ---"
     exec "make -j4"
+    exec "make libtcc.a -j4"
 
-  # Logic to find the library regardless of if it's .a or .so
-  let 
+  # Copy both static and shared libraries
+  let
     staticLib = tccDir & DirSep & "libtcc.a"
     sharedLib = tccDir & DirSep & "libtcc.so"
     tcc1Lib = tccDir & DirSep & "libtcc1.a"
 
   if fileExists(staticLib):
     cpFile(staticLib, "libtcc.a")
-    echo "--- Found static libtcc.a ---"
-  elif fileExists(sharedLib):
+    echo "--- Copied libtcc.a ---"
+
+  if fileExists(sharedLib):
     cpFile(sharedLib, "libtcc.so")
-    echo "--- Found shared libtcc.so ---"
+    echo "--- Copied libtcc.so ---"
 
   # TCC sometimes puts libtcc1.a in a /lib subfolder depending on the 'make' version
   if fileExists(tcc1Lib):
     cpFile(tcc1Lib, "libtcc1.a")
   elif fileExists(tccDir & DirSep & "lib" & DirSep & "libtcc1.a"):
     cpFile(tccDir & DirSep & "lib" & DirSep & "libtcc1.a", "libtcc1.a")
-  
+
   echo "--- TinyCC Build Successful ---"
 
 before install:

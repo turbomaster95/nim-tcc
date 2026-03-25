@@ -1,16 +1,14 @@
 # src/nim_tcc/private/bindings.nim
-{.passL: "-L. -ltcc -ltcc1".}
+# Linking pragmas are applied in nim_tcc.nim
 
-when defined(linux) or defined(android):
-  {.passL: "-lm -ldl -lpthread".}
-
+# Type definition (also defined in nim_tcc.nim for export purposes)
 type
   TccStatePtr* = ptr object
 
 # Functions mapped from your 'nm' output
 proc tcc_new*(): TccStatePtr {.importc, cdecl.}
 proc tcc_delete*(s: TccStatePtr) {.importc, cdecl.}
-proc tcc_set_output_type*(s: TccStatePtr, t: cint): cint {.importc, cdecl.} # Returns cint
+proc tcc_set_output_type*(s: TccStatePtr, t: cint): cint {.importc, cdecl.}
 proc tcc_set_options*(s: TccStatePtr, options: cstring) {.importc, cdecl.}
 proc tcc_compile_string*(s: TccStatePtr, buf: cstring): cint {.importc, cdecl.}
 proc tcc_relocate*(s: TccStatePtr, p: pointer): cint {.importc, cdecl.}
